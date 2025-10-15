@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Love Tree</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap");
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #fce4ec;
+        font-family: "Dancing Script", cursive;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .card {
+        background: #fffafc;
+        border-radius: 20px;
+        padding: 30px;
+        width: 360px;
+        text-align: center;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        animation: fadeIn 1s ease forwards;
+      }
+      .message {
+        font-size: 20px;
+        color: #5c4033;
+        margin-bottom: 20px;
+        opacity: 0;
+        animation: fadeUp 1s ease forwards;
+        animation-delay: 0.5s;
+      }
+      .timer {
+        font-weight: bold;
+        font-size: 18px;
+        margin-top: 20px;
+        color: #880e4f;
+        opacity: 0;
+        animation: fadeUp 1s ease forwards;
+        animation-delay: 1.5s;
+      }
+      canvas {
+        width: 100%;
+        height: 250px;
+        display: block;
+        margin: 0 auto;
+        opacity: 0;
+        animation: fadeUp 1s ease forwards;
+        animation-delay: 1s;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <p class="message">
+        For the love of my life:<br />
+        If I could choose a safe place, it would be by your side.<br />
+        The more time I spend with you, the happier I am.
+      </p>
+      <canvas id="loveTree"></canvas>
+      <p class="timer">
+        My love for you began...<br />
+        <span id="countdown"></span>
+      </p>
+    </div>
+    <script>
+      const canvas = document.getElementById("loveTree");
+      const ctx = canvas.getContext("2d");
+      canvas.width = 300;
+      canvas.height = 250;
+      let hearts = [];
+      const colors = ["#f06292","#f50057","#f8bbd0","#ff4081","#ff80ab"];
+      for (let i = 0; i < 100; i++) {
+        hearts.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 6 + 4,
+          speed: Math.random() * 1 + 0.5,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      function drawHeart(x, y, size, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x, y - size / 2, x - size, y - size / 2, x - size, y);
+        ctx.bezierCurveTo(x - size, y + size, x, y + size * 1.5, x, y + size * 2);
+        ctx.bezierCurveTo(x, y + size * 1.5, x + size, y + size, x + size, y);
+        ctx.bezierCurveTo(x + size, y - size / 2, x, y - size / 2, x, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      function animateHearts() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for (let heart of hearts) {
+          drawHeart(heart.x, heart.y, heart.size, heart.color);
+          heart.y += heart.speed;
+          if (heart.y > canvas.height) {
+            heart.y = -10;
+            heart.x = Math.random() * canvas.width;
+          }
+        }
+        requestAnimationFrame(animateHearts);
+      }
+      animateHearts();
+      const countdown = document.getElementById("countdown");
+      const startDate = new Date("2024-06-01T00:00:00");
+      function updateTimer() {
+        const now = new Date();
+        const diff = now - startDate;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = new Date(diff).getUTCHours();
+        const minutes = new Date(diff).getUTCMinutes();
+        const seconds = new Date(diff).getUTCSeconds();
+        countdown.innerHTML = `${days} days ${hours} hours ${minutes} minutes ${seconds} seconds`;
+      }
+      setInterval(updateTimer,1000);
+      updateTimer();
+    </script>
+  </body>
+</html>
